@@ -15,11 +15,19 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
+from comments.views import PostCommentListCreateView
+from posts.views import SwapPostViewSet
 from users.views import TelegramAuthView
+
+router = DefaultRouter()
+router.register("posts", SwapPostViewSet, basename="posts")
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/auth/telegram/", TelegramAuthView.as_view()),
+    path("api/", include(router.urls)),
+    path("api/posts/<int:post_id>/comments/", PostCommentListCreateView.as_view()),
 ]
